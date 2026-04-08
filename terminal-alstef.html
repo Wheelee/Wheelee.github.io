@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>candidature@alstef-group — Teremana Honoré</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: #0a0a0a;
+    overflow: hidden;
+    font-family: 'Courier New', Courier, monospace;
+  }
+
+  body { display: flex; flex-direction: column; }
+
+  .bar {
+    background: #1a1a1a;
+    padding: 13px 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    border-bottom: 1px solid #252525;
+    user-select: none;
+  }
+
+  .dot { width: 13px; height: 13px; border-radius: 50%; }
+
+  .bar-title {
+    color: #555;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    margin: 0 auto;
+  }
+
+  .out {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px 12px;
+    scrollbar-width: thin;
+    scrollbar-color: #1a4a1a #0a0a0a;
+  }
+
+  .out::-webkit-scrollbar { width: 6px; }
+  .out::-webkit-scrollbar-track { background: #0a0a0a; }
+  .out::-webkit-scrollbar-thumb { background: #1a4a1a; border-radius: 3px; }
+
+  .line {
+    font-size: 14px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #00ff41;
+  }
+
+  .line.dim     { color: #1a6e2e; }
+  .line.white   { color: #e2e2e2; }
+  .line.yellow  { color: #ffd700; }
+  .line.cyan    { color: #00e5ff; }
+  .line.bold    { color: #00ff41; font-weight: bold; }
+  .line.muted   { color: #888; }
+  .line.link    { color: #00ff41; text-decoration: underline; cursor: pointer; }
+
+  .inp-row {
+    display: flex;
+    align-items: center;
+    padding: 10px 28px 16px;
+    gap: 8px;
+    border-top: 1px solid #1a1a1a;
+    flex-shrink: 0;
+  }
+
+  .prompt { color: #00ff41; font-size: 14px; white-space: nowrap; }
+
+  .inp {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #00ff41;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 14px;
+    flex: 1;
+    caret-color: #00ff41;
+  }
+
+  .inp::placeholder { color: #1a4a1a; }
+
+  @media (max-width: 600px) {
+    .line { font-size: 12px; }
+    .out { padding: 16px 16px 8px; }
+    .inp-row { padding: 8px 16px 12px; }
+    .inp { font-size: 12px; }
+    .prompt { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="dot" style="background:#ff5f57"></div>
+  <div class="dot" style="background:#ffbd2e"></div>
+  <div class="dot" style="background:#28c840"></div>
+  <span class="bar-title">candidature@alstef-group — bash</span>
+</div>
+
+<div class="out" id="out"></div>
+
+<div class="inp-row">
+  <span class="prompt">guest@alstef:~$&nbsp;</span>
+  <input class="inp" id="inp" type="text" placeholder="tape une commande..." autocomplete="off" spellcheck="false"/>
+</div>
+
+<script>
+const out = document.getElementById('out');
+const inp = document.getElementById('inp');
+
+const BOOT = [
+  {t:'dim',  s:'ALSTEF GROUP — Système de candidature interactif v1.0'},
+  {t:'dim',  s:'Initialisation des modules...'},
+  {t:'dim',  s:'Chargement du profil candidat...'},
+  {t:'dim',  s:'[████████████████████] 100%'},
+  {t:'dim',  s:''},
+  {t:'bold', s:'Connexion établie. Bienvenue.'},
+  {t:'line', s:''},
+  {t:'white', s:'Un développeur IHM web cherche à rejoindre votre équipe.'},
+  {t:'white', s:'Cette interface est sa lettre de motivation.'},
+  {t:'line', s:''},
+  {t:'yellow', s:'  → tape  help  pour voir les commandes disponibles'},
+  {t:'line', s:''},
+];
+
+const CMDS = {
+  help: [
+    {t:'cyan', s:'Commandes disponibles :'},
+    {t:'line', s:''},
+    {t:'white', s:'  whoami        →  qui je suis'},
+    {t:'white', s:'  motivation    →  pourquoi Alstef'},
+    {t:'white', s:'  skills        →  mes compétences techniques'},
+    {t:'white', s:'  experience    →  mon parcours'},
+    {t:'white', s:'  formation     →  mes diplômes'},
+    {t:'white', s:'  alstef        →  ce que je sais de vous'},
+    {t:'white', s:'  contact       →  me joindre'},
+    {t:'white', s:'  easter-egg    →  ?'},
+    {t:'white', s:'  clear         →  effacer le terminal'},
+    {t:'line', s:''},
+  ],
+
+  whoami: [
+    {t:'bold', s:'TEREMANA HONORÉ'},
+    {t:'line', s:''},
+    {t:'white', s:'Développeur web full stack en double diplôme :'},
+    {t:'white', s:''},
+    {t:'yellow', s:'  BUT MMI – Dév. Web & Dispositifs Interactifs'},
+    {t:'dim',   s:'  IUT de Laval — 2023–2026'},
+    {t:'line', s:''},
+    {t:'yellow', s:'  Baccalauréat Informatique'},
+    {t:'dim',   s:'  UQAC, Québec, Canada — 2025–2026'},
+    {t:'line', s:''},
+    {t:'white', s:'En attente de réponses pour un Master :'},
+    {t:'dim',  s:'  • Informatique parcours IA'},
+    {t:'dim',  s:'  • Ingénierie logicielle'},
+    {t:'line', s:''},
+    {t:'white', s:'Je me situe à la croisée du front-end, du back-end'},
+    {t:'white', s:'et de la donnée — là où se trouve votre poste.'},
+    {t:'line', s:''},
+    {t:'dim',  s:'[STATUT]   Disponible en alternance — 12 mois'},
+    {t:'dim',  s:'[BASE]     Rennes / Mordelles — aucun problème'},
+    {t:'line', s:''},
+  ],
+
+  motivation: [
+    {t:'cyan',  s:'// POURQUOI ALSTEF'},
+    {t:'line', s:''},
+    {t:'white', s:'Développer des IHM pour piloter des flottes d\'AGV,'},
+    {t:'white', s:'c\'est exactement l\'intersection qui m\'intéresse :'},
+    {t:'white', s:'des interfaces critiques, pensées pour des opérateurs'},
+    {t:'white', s:'qui ne peuvent pas se permettre l\'erreur.'},
+    {t:'line', s:''},
+    {t:'white', s:'Vos produits tournent dans des usines réelles.'},
+    {t:'white', s:'C\'est concret. C\'est exigeant. C\'est stimulant.'},
+    {t:'line', s:''},
+    {t:'yellow', s:'Votre stack : Angular + Java Spring Boot.'},
+    {t:'yellow', s:'Mon terrain : TypeScript, architecture API, CI/CD.'},
+    {t:'line', s:''},
+    {t:'white', s:'Je veux apprendre auprès de Jérémy et de l\'équipe,'},
+    {t:'white', s:'contribuer dès le premier sprint, et grandir ici.'},
+    {t:'line', s:''},
+    {t:'dim',   s:'Mon double diplôme franco-canadien m\'a appris'},
+    {t:'dim',   s:'à m\'adapter rapidement à de nouveaux environnements.'},
+    {t:'dim',   s:'Mordelles ne me fait pas peur.'},
+    {t:'line', s:''},
+  ],
+
+  skills: [
+    {t:'cyan',  s:'// STACK TECHNIQUE'},
+    {t:'line', s:''},
+    {t:'white', s:'FRONT-END'},
+    {t:'dim',   s:'  TypeScript  ████████░░   React    ████████░░'},
+    {t:'dim',   s:'  Next.js     ███████░░░   HTML/CSS ██████████'},
+    {t:'line', s:''},
+    {t:'white', s:'BACK-END'},
+    {t:'dim',   s:'  Python      ████████░░   FastAPI  ███████░░░'},
+    {t:'dim',   s:'  Node.js     ███████░░░   REST API ████████░░'},
+    {t:'line', s:''},
+    {t:'white', s:'DATA & IA'},
+    {t:'dim',   s:'  SQL/MySQL   ███████░░░   LangChain███████░░░'},
+    {t:'dim',   s:'  PyTorch     ██████░░░░   RAG/LLM  ███████░░░'},
+    {t:'line', s:''},
+    {t:'white', s:'OUTILS'},
+    {t:'dim',   s:'  Git/GitHub  ██████████   Docker   ██████░░░░'},
+    {t:'dim',   s:'  Vercel      ████████░░   Linux    ███████░░░'},
+    {t:'line', s:''},
+    {t:'yellow', s:'Votre stack utilise Angular — je n\'y ai pas encore'},
+    {t:'yellow', s:'travaillé, mais React/Next.js/TypeScript m\'ont appris'},
+    {t:'yellow', s:'à m\'approprier rapidement tout framework front-end.'},
+    {t:'line', s:''},
+  ],
+
+  experience: [
+    {t:'cyan',  s:'// EXPÉRIENCES'},
+    {t:'line', s:''},
+    {t:'bold',  s:'PROJETS ACADÉMIQUES & PERSONNELS'},
+    {t:'line', s:''},
+    {t:'yellow', s:'Interface de supervision de données — TypeScript/React'},
+    {t:'dim',   s:'Dashboard temps réel, visualisation de métriques,'},
+    {t:'dim',   s:'architecture composants, API REST intégrée.'},
+    {t:'line', s:''},
+    {t:'yellow', s:'Application Full Stack — Angular + Spring Boot'},
+    {t:'dim',   s:'Gestion d\'entités, authentification JWT,'},
+    {t:'dim',   s:'base de données MySQL, déploiement Docker.'},
+    {t:'line', s:''},
+    {t:'yellow', s:'Pipeline IA — Python + LangChain + FastAPI'},
+    {t:'dim',   s:'Système RAG, intégration LLM, API de traitement'},
+    {t:'dim',   s:'de documents, interface React de visualisation.'},
+    {t:'line', s:''},
+    {t:'dim',   s:'→  tape  formation  pour voir mon parcours académique'},
+    {t:'line', s:''},
+  ],
+
+  formation: [
+    {t:'cyan',  s:'// FORMATION'},
+    {t:'line', s:''},
+    {t:'bold',  s:'2025 – 2026'},
+    {t:'yellow', s:'Baccalauréat Informatique'},
+    {t:'white', s:'UQAC — Université du Québec à Chicoutimi, Canada'},
+    {t:'dim',   s:'Cours avancés en structures de données, systèmes,'},
+    {t:'dim',   s:'IA et génie logiciel. Immersion anglophone totale.'},
+    {t:'line', s:''},
+    {t:'bold',  s:'2023 – 2026'},
+    {t:'yellow', s:'BUT MMI – Développement Web & Dispositifs Interactifs'},
+    {t:'white', s:'IUT de Laval'},
+    {t:'dim',   s:'Front-end, back-end, UX/UI, gestion de projet,'},
+    {t:'dim',   s:'intégration web, APIs, bases de données.'},
+    {t:'line', s:''},
+    {t:'bold',  s:'SUITE ENVISAGÉE'},
+    {t:'dim',   s:'En attente de réponses — Master :'},
+    {t:'dim',   s:'  • Informatique parcours Intelligence Artificielle'},
+    {t:'dim',   s:'  • Ingénierie logicielle'},
+    {t:'line', s:''},
+    {t:'white', s:'L\'alternance chez Alstef s\'intègrerait parfaitement'},
+    {t:'white', s:'dans ce parcours d\'approfondissement technique.'},
+    {t:'line', s:''},
+  ],
+
+  alstef: [
+    {t:'cyan',  s:'// CE QUE JE SAIS DE VOUS'},
+    {t:'line', s:''},
+    {t:'white', s:'Alstef Group : solutions automatisées clé en main'},
+    {t:'white', s:'pour l\'aéroportuaire, l\'intralogistique, le tri colis.'},
+    {t:'white', s:'+1000 collaborateurs, 18 pays, 5 continents.'},
+    {t:'line', s:''},
+    {t:'white', s:'Alstef Mobile Robotics (Mordelles, 35) développe'},
+    {t:'white', s:'le logiciel de supervision de flottes d\'AGV.'},
+    {t:'white', s:'Stack : Java backend, Angular frontend, Jenkins CI/CD.'},
+    {t:'line', s:''},
+    {t:'yellow', s:'Ce que j\'apporte spécifiquement :'},
+    {t:'dim',   s:'  TypeScript natif, Angular en montée rapide,'},
+    {t:'dim',   s:'  expérience Spring Boot, sens de l\'UX/IHM,'},
+    {t:'dim',   s:'  pratique Git/CI/CD, curiosité pour les systèmes'},
+    {t:'dim',   s:'  embarqués et la supervision industrielle.'},
+    {t:'line', s:''},
+    {t:'white', s:'Collecter les besoins, maquetter, développer,'},
+    {t:'white', s:'tester, livrer via Jenkins, former les utilisateurs :'},
+    {t:'bold',  s:'c\'est exactement ce que je veux faire.'},
+    {t:'line', s:''},
+  ],
+
+  contact: [
+    {t:'cyan',  s:'// ME JOINDRE'},
+    {t:'line', s:''},
+    {t:'white', s:'  Prénom Nom    Teremana Honoré'},
+    {t:'white', s:'  Email         teremanahonore.29@gmail.com'},
+    {t:'link',  s:'  LinkedIn      linkedin.com/in/teremana-honore-1747032b8', url:'https://www.linkedin.com/in/teremana-honore-1747032b8/'},
+    {t:'link',  s:'  GitHub        github.com/Wheelee', url:'https://github.com/Wheelee'},
+    {t:'link',  s:'  Portfolio     portfolio26-ebon.vercel.app', url:'https://portfolio26-ebon.vercel.app/'},
+    {t:'line', s:''},
+    {t:'dim',   s:'Disponible pour un entretien dès cette semaine.'},
+    {t:'dim',   s:'Réponse garantie sous 24h.'},
+    {t:'line', s:''},
+  ],
+
+  'easter-egg': [
+    {t:'dim',   s:'Initialisation du module secret...'},
+    {t:'dim',   s:'Déchiffrement en cours...'},
+    {t:'line', s:''},
+    {t:'yellow', s:'Pourquoi un terminal pour une lettre de motivation ?'},
+    {t:'line', s:''},
+    {t:'white', s:'Parce qu\'un bon développeur IHM comprend'},
+    {t:'white', s:'que la forme est un message en soi.'},
+    {t:'line', s:''},
+    {t:'white', s:'Vous cherchez quelqu\'un qui pense l\'interface.'},
+    {t:'white', s:'Je vous montre que je le fais naturellement.'},
+    {t:'line', s:''},
+    {t:'dim',   s:'Étudier à l\'autre bout du monde (Québec),'},
+    {t:'dim',   s:'s\'adapter, livrer, recommencer —'},
+    {t:'bold',  s:'c\'est aussi ça, l\'ingénierie.'},
+    {t:'line', s:''},
+    {t:'dim',   s:'// fin du module secret'},
+    {t:'line', s:''},
+  ],
+
+  clear: null,
+};
+
+let typing = false;
+let history = [];
+let historyIndex = -1;
+
+function addLine(cls, text, url) {
+  const el = document.createElement('div');
+  el.className = 'line ' + cls;
+  el.textContent = text;
+  if (cls === 'link' && url) {
+    el.style.cursor = 'pointer';
+    el.addEventListener('click', () => window.open(url, '_blank'));
+  }
+  out.appendChild(el);
+  out.scrollTop = out.scrollHeight;
+}
+
+function printLines(arr, cb) {
+  if (!arr || !arr.length) { if (cb) cb(); return; }
+  let i = 0;
+  function next() {
+    if (i >= arr.length) { if (cb) cb(); return; }
+    const {t, s, url} = arr[i];
+    addLine(t, s, url);
+    i++;
+    setTimeout(next, arr[i-1].s === '' ? 50 : 28);
+  }
+  next();
+}
+
+function typeBootLine(arr, i, cb) {
+  if (i >= arr.length) { if (cb) cb(); return; }
+  const {t, s} = arr[i];
+  if (s === '') {
+    addLine(t, s);
+    typeBootLine(arr, i + 1, cb);
+    return;
+  }
+  const el = document.createElement('div');
+  el.className = 'line ' + t;
+  out.appendChild(el);
+  let j = 0;
+  const iv = setInterval(() => {
+    el.textContent = s.slice(0, j + 1);
+    out.scrollTop = out.scrollHeight;
+    j++;
+    if (j >= s.length) {
+      clearInterval(iv);
+      setTimeout(() => typeBootLine(arr, i + 1, cb), 70);
+    }
+  }, 16);
+}
+
+function runCmd(raw) {
+  const cmd = raw.trim().toLowerCase();
+  if (!raw.trim()) return;
+  addLine('dim', 'guest@alstef:~$ ' + raw);
+  history.unshift(raw);
+  historyIndex = -1;
+
+  if (cmd === 'clear') {
+    out.innerHTML = '';
+    return;
+  }
+
+  const resp = CMDS[cmd];
+  if (resp !== undefined) {
+    if (resp) printLines(resp);
+  } else {
+    addLine('muted', 'commande introuvable : "' + cmd + '"  —  tape  help  pour la liste');
+    addLine('line', '');
+  }
+}
+
+inp.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !typing) {
+    const val = inp.value;
+    inp.value = '';
+    runCmd(val);
+  }
+  if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (historyIndex < history.length - 1) {
+      historyIndex++;
+      inp.value = history[historyIndex];
+    }
+  }
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    if (historyIndex > 0) {
+      historyIndex--;
+      inp.value = history[historyIndex];
+    } else {
+      historyIndex = -1;
+      inp.value = '';
+    }
+  }
+});
+
+window.addEventListener('click', () => inp.focus());
+
+typing = true;
+typeBootLine(BOOT, 0, () => {
+  typing = false;
+  inp.focus();
+});
+</script>
+</body>
+</html>
